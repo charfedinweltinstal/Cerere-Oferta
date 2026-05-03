@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>WeltFormular - Cerere de Ofertă</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1f5e7e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CerereOferta">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: #eef2f5; 
+            font-family: 'Segoe UI', Roboto, sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            padding: 20px 16px;
+        }
+        /* CONTAINER MICȘORAT - lățime maximă 880px față de 1200px */
+        .form-container { 
+            max-width: 880px; 
+            width: 100%; 
+            background: white; 
+            border-radius: 32px; 
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.2); 
+            padding: 20px 20px 30px; 
+            margin: 0 auto;
+        }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #e2eaf1; }
+        .left-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .logo-img { max-width: 120px; height: auto; display: block; border-radius: 10px; }
+        .agent-section { background: #f8fafd; padding: 6px 12px; border-radius: 40px; border: 1px solid #cbdae6; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .agent-selector { display: flex; align-items: center; gap: 6px; }
+        .agent-selector label { font-weight: 700; color: #1f5e7e; font-size: 0.7rem; }
+        .agent-selector select { border: none; background: white; padding: 5px 8px; border-radius: 30px; font-family: inherit; font-size: 0.75rem; cursor: pointer; border: 1px solid #cbdae6; outline: none; }
+        .agent-details { font-size: 0.65rem; color: #1f5e7e; background: #eef2f8; padding: 4px 10px; border-radius: 30px; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .header { text-align: center; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; background: #f8fafd; padding: 8px 16px; border-radius: 60px; border: 1px solid #e2eaf1; }
+        .header-icon { width: 32px; height: 32px; object-fit: contain; }
+        .header h1 { font-size: 1.2rem; font-weight: 700; background: linear-gradient(135deg, #1e4a6e, #2c6e9e); background-clip: text; -webkit-background-clip: text; color: transparent; margin: 0; }
+        .info-panel { background: #f8fafd; border-radius: 24px; padding: 14px 18px; margin-bottom: 24px; border: 1px solid #e2eaf1; }
+        .row-fields { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+        .row-fields:last-child { margin-bottom: 0; }
+        .info-field { flex: 1; min-width: 140px; }
+        .info-field label { font-weight: 700; color: #1f5e7e; display: block; margin-bottom: 4px; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.3px; }
+        .info-field input { width: 100%; padding: 8px 12px; border: 1px solid #cbdae6; border-radius: 28px; font-family: inherit; font-size: 0.85rem; background: white; }
+        .generic-card { background: white; border-radius: 24px; box-shadow: 0 6px 14px rgba(0,0,0,0.08); margin-bottom: 20px; border: 1px solid #eef2f8; overflow: hidden; }
+        .card-title { text-align: center; padding: 12px 16px 8px; background: #f8fafd; border-bottom: 1px solid #e2eaf1; }
+        .card-title h2 { font-size: 1.1rem; color: #1f5e7e; margin: 0; font-weight: 700; }
+        .card-options { display: flex; justify-content: center; gap: 20px; padding: 10px 16px; background: #ffffff; border-bottom: 1px solid #e2eaf1; flex-wrap: wrap; }
+        .card-option { display: flex; align-items: center; gap: 6px; font-weight: 600; color: #1f5e7e; font-size: 0.85rem; }
+        .card-option input { width: 18px; height: 18px; cursor: pointer; accent-color: #2c7da0; }
+        .dual-container { display: flex; gap: 16px; padding: 16px; background: #ffffff; flex-wrap: wrap; }
+        .dual-col { flex: 1; background: #fefefe; border-radius: 20px; padding: 12px; transition: all 0.2s; min-width: 220px; }
+        .dual-col:first-child { border-right: 2px solid #1f5e7e; }
+        @media (max-width: 680px) {
+            .dual-container { flex-direction: column; }
+            .dual-col:first-child { border-right: none; border-bottom: 2px solid #1f5e7e; margin-bottom: 16px; }
+        }
+        .col-title { font-weight: 700; color: #1f5e7e; font-size: 0.9rem; margin-bottom: 12px; padding-bottom: 5px; border-bottom: 2px solid #cbdae6; text-align: center; }
+        .single-container { padding: 16px; background: #ffffff; }
+        .single-content { background: #fefefe; border-radius: 20px; padding: 10px; }
+        .teava-container { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .teava-label { font-weight: 700; color: #1f5e7e; min-width: 60px; font-size: 0.8rem; }
+        .teava-options { display: flex; flex-direction: column; gap: 6px; }
+        .teava-row { display: flex; align-items: center; flex-wrap: wrap; }
+        .diam-group { display: flex; gap: 12px; flex-wrap: wrap; }
+        .check-item { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; margin-right: 14px; margin-bottom: 5px; }
+        .check-item input { width: 16px; height: 16px; accent-color: #2c7da0; }
+        .check-item label { font-size: 0.8rem; font-weight: 500; color: #1f3b4a; cursor: pointer; }
+        .row { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+        .label-cell { font-weight: 700; color: #1f5e7e; min-width: 100px; font-size: 0.8rem; }
+        .vertical-options { display: flex; flex-direction: column; gap: 8px; flex:1; }
+        .option-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .option-label { font-weight: 600; color: #2c5a74; min-width: 45px; font-size: 0.75rem; }
+        .sub-options { margin-left: 16px; padding: 6px 0 0 10px; border-left: 2px solid #2c7da0; display: none; }
+        .adjust-group { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbdae6; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .discount-radio-group { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .percent-input-wrapper { display: inline-flex; align-items: center; background: #f4f9fe; border-radius: 48px; padding: 0 10px; border: 1px solid #cbdae6; }
+        .percent-input-wrapper input { border: none; background: transparent; padding: 6px 4px 6px 0; width: 70px; font-size: 0.85rem; font-weight: 600; text-align: right; outline: none; }
+        .transport-group { margin-top: 12px; padding: 8px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px solid #e2eaf1; justify-content: flex-start; }
+        .transport-value { display: flex; align-items: center; gap: 5px; background: #fff; border: 1px solid #cbdae6; border-radius: 40px; padding: 3px 10px; }
+        .transport-value input { width: 70px; border: none; padding: 5px 0; text-align: right; outline: none; font-size: 0.85rem; }
+        .action-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; padding-top: 14px; border-top: 1px solid #dee4ea; }
+        .export-group { display: flex; align-items: center; gap: 8px; background: #f2f6fa; padding: 4px 12px 4px 14px; border-radius: 60px; flex-wrap: wrap; }
+        button { background: #1f5e7e; border: none; padding: 8px 18px; border-radius: 40px; font-weight: 600; color: white; cursor: pointer; font-size: 0.75rem; transition: 0.2s; }
+        .mic-btn { background-color: #0078d4; padding: 5px 12px; font-size: 0.7rem; }
+        .toast-msg { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 8px 18px; border-radius: 48px; font-size: 12px; z-index: 2000; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+        .label-with-check { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .label-with-check span { font-weight: 600; color: #1f5e7e; min-width: 100px; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 5px; }
+        .section-group { background: #ffffff; border: 1px solid #cbdae6; border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; }
+        .section-title { font-weight: 700; color: #1f5e7e; font-size: 0.8rem; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid #e2eaf1; display: inline-block; }
+        .small-icon { width: 20px; height: auto; margin-right: 4px; vertical-align: middle; border-radius: 4px; }
+        .transport-icon { width: 60px; height: auto; margin-right: 8px; vertical-align: middle; border-radius: 6px; }
+        textarea { width: 100%; border: 1px solid #cbdae6; border-radius: 20px; padding: 8px 12px; font-family: inherit; font-size: 0.8rem; margin-top: 6px; }
+        .card .card-header h3 { font-size: 0.9rem; color: #1f5e7e; margin-bottom: 5px; }
+        .card { background: white; border-radius: 20px; margin-bottom: 18px; padding: 12px 14px; border: 1px solid #eef2f8; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .card-header { margin-bottom: 6px; }
+        .hidden-field { display: none; }
+        @media (max-width: 640px) {
+            body { padding: 12px; }
+            .form-container { padding: 14px; }
+            .info-field { min-width: 100%; }
+            .card-options { flex-direction: column; align-items: center; gap: 10px; }
+            .row-fields { flex-direction: column; gap: 10px; }
+            .label-cell { min-width: 100%; }
+            .agent-section { width: 100%; justify-content: space-between; }
+            .action-bar { flex-direction: column; align-items: stretch; }
+            .export-group { justify-content: center; }
+            button { width: 100%; justify-content: center; }
+            .check-item { margin-right: 10px; }
+            .option-row { gap: 8px; }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+<div class="form-container">
+    <div class="top-bar">
+        <div class="left-group">
+            <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Weltlogo-Oxzx8XTaNAoyRppSux4P2POW8a5JxS.jpg" alt="WELT INSTAL" class="logo-img" onerror="this.onerror=null; this.style.display='none';">
+            <div class="agent-section">
+                <div class="agent-selector"><label>👤 Agent:</label><select id="agentSelect"><option value="Dan Baban|0763 377 870|dan.baban@weltinstal.ro">Dan Baban</option><option value="Leon Magurean|0770 186 136|leon.magurean@weltinstal.ro">Leon Magurean</option></select></div>
+                <div id="agentDetailsDisplay" class="agent-details"></div>
+            </div>
+        </div>
+    </div>
+    <div class="header"><img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/formular-ASSUG06gPQnu0Imso6Myb78NepW9sn.jpg" alt="Cerere de Ofertă" class="header-icon" loading="lazy"><h1>Cerere de Ofertă</h1></div>
+
+    <div class="info-panel">
+        <div class="row-fields"><div class="info-field"><label>Instalator</label><input type="text" id="instalatorInput" placeholder="Nume instalator"></div><div class="info-field"><label>Proiect</label><input type="text" id="proiectInput" placeholder="Nume proiect"></div><div class="info-field"><label>Localitate</label><input type="text" id="localitateInput" placeholder="Localitate"></div></div>
+        <div class="row-fields"><div class="info-field"><label>Telefon</label><input type="tel" id="telefonInput" placeholder="Telefon"></div><div class="info-field"><label>E-mail</label><input type="email" id="emailInput" placeholder="Email"></div></div>
+    </div>
+
+    <div class="generic-card">
+        <div class="card-title"><h2>🔥 Încălzire</h2></div>
+        <div class="card-options">
+            <label class="card-option"><input type="checkbox" id="incalzirePardoseala"> Încălzire în pardoseală</label>
+            <label class="card-option"><input type="checkbox" id="incalzireRadiatoare"> Radiatoare</label>
+        </div>
+        <div id="heatingDynamicContainer"></div>
+    </div>
+
+    <div class="generic-card">
+        <div class="card-title"><h2>💧 Alimentare apă rece/caldă</h2></div>
+        <div class="card-options">
+            <label class="card-option"><input type="checkbox" id="alimPEX"> PEX</label>
+            <label class="card-option"><input type="checkbox" id="alimPPR"> PPR</label>
+        </div>
+        <div id="waterDynamicContainer"></div>
+    </div>
+
+    <div class="generic-card" style="padding:12px 18px;">
+        <div class="transport-group" style="border-top: none; margin-top: 0; padding-top: 0; gap: 10px;">
+            <img src="https://i.postimg.cc/T1sRL4C7/transport.png" alt="Transport" class="transport-icon" onerror="this.style.display='none'">
+            <span class="transport-label" style="font-weight: 700; color:#1f5e7e; font-size:0.85rem;"> Cost Transport</span>
+            <div class="transport-check" style="display: flex; gap: 10px; flex-wrap: wrap;"><div class="check-item"><input type="radio" name="transportType" id="transportGratuit"> <label>Gratuit</label></div><div class="check-item"><input type="radio" name="transportType" id="transportAdauga" checked> <label>Adaugă Transport</label></div></div>
+            <div id="transportValueContainer" class="transport-value"><input type="text" id="transportValue" placeholder="0"><span>lei</span></div>
+        </div>
+    </div>
+
+    <div class="card"><div class="card-header"><h3>🏠 Zone Neîncalzite</h3></div><div class="card-body"><textarea id="zoneNeincalzite" rows="2" placeholder="Zone neîncălzite / Observații..."></textarea><button class="mic-btn" id="micZoneBtn">🎤 Microfon</button></div></div>
+    <div class="card"><div class="card-header"><h3>📝 Mențiuni</h3></div><div class="card-body"><textarea id="mentiuni" rows="3" placeholder="Mențiuni generale..."></textarea><button class="mic-btn" id="micMentiuniBtn">🎤 Microfon</button></div></div>
+
+    <div class="action-bar"><div class="export-group"><label style="font-size:0.75rem;">Export:</label><select id="exportTypeSelect" style="font-size:0.7rem;"><option value="pdf">PDF</option><option value="excel">Excel</option></select><button id="exportBtn">📎 Exportă</button></div><button id="clearAllBtn">🗑️ Golire</button><button id="shareBtn" style="background:#25D366;">📤 Trimite</button></div>
+</div>
+<div id="toastMsg" class="toast-msg"></div>
+
+<script>
+    // TOATE FUNCȚIILE COMPLETE - PĂSTRATE CU ACEȘI LOGICI, DAR LATIME MICȘORATĂ
+    function showToast(msg){ let t=document.getElementById('toastMsg'); t.textContent=msg; t.style.opacity='1'; setTimeout(()=>t.style.opacity='0',2800); }
+    function updateAgentDisplay() { const select=document.getElementById('agentSelect'); const val=select.value; const [nume,tel,email]=val.split('|'); document.getElementById('agentDetailsDisplay').innerHTML=`<span>📞 ${tel}</span> <span>✉️ ${email}</span>`; }
+    document.getElementById('agentSelect').addEventListener('change', updateAgentDisplay); updateAgentDisplay();
+    function getSelectedAgent() { const select=document.getElementById('agentSelect'); const val=select.value; const [nume,tel,email]=val.split('|'); return { nume:nume.trim(), telefon:tel.trim(), email:email.trim() }; }
+
+    function parsePercent(v){ if(v==='') return 0; let num=parseFloat(v.replace(',','.')); return isNaN(num)?0:Math.min(100,Math.max(0,Math.round(num*10)/10)); }
+    function attachPercentHandler(inputId, hintId) {
+        const input = document.getElementById(inputId); const hint = document.getElementById(hintId);
+        if(!input) return;
+        function updateUI(){ let val=parsePercent(input.value); if(val===0) input.value=''; else input.value=val%1===0?val:val.toFixed(1); if(hint) hint.innerText=`Procent: ${val===0?0:input.value}%`; }
+        input.oninput = function(){ let cleaned=this.value.replace(/[^0-9.,]/g,''); this.value=cleaned; let num=parsePercent(cleaned); if(hint) hint.innerText=`Procent: ${num===0?0:(num%1===0?num:num.toFixed(1))}%`; };
+        input.onblur = updateUI; updateUI();
+    }
+
+    let heatingState = { pardoseala: { chkPexA: false, chkDiam16: false, chkDiam17: false, chkPert: false, chkNuturi11: false, chkNuturi23: false, chkNuturi30: false, chkTacker10: false, chkTacker25: false, chkTacker30: false, chkFolieCuAl: false, chkFolieFaraAl: false, chkGP_Da: false, chkGP_Nu: false, autoDA: false, autoNU: false, chkAutoCuFir: false, chkAutoWireless: false, chkSimplu: false, chkChrono: false, chkNet: false, chkCuNet: false, chkFaraNet: false, radioReducerePard: true, radioAdaosPard: false, percentValuePard: '' }, radiatoare: { radOtel: false, radAlum: false, distribDA: false, distribNU: false, nrCircuite: '2', robinetDA: false, robinetNU: false, radioReducereRad: true, radioAdaosRad: false, percentValueRad: '' } };
+    let waterState = { pex: { pexCuAl: false, pexFaraAl: false, inCopex: false, faraCopex: false, distribDA: false, distribNU: false, nrCircuite: '2', radioReducerePEX: true, radioAdaosPEX: false, percentValuePEX: '' }, ppr: { pprVerde: false, pprGri: false, pprAlb: false, cuIzolatie: false, faraIzolatie: false, distribDA: false, distribNU: false, nrCircuite: '2', radioReducerePPR: true, radioAdaosPPR: false, percentValuePPR: '' } };
+
+    function saveHeatingState() { /* (păstrat identic) */
+        heatingState.pardoseala.chkPexA = document.getElementById('chkPexA')?.checked || false;
+        heatingState.pardoseala.chkDiam16 = document.getElementById('chkDiam16')?.checked || false;
+        heatingState.pardoseala.chkDiam17 = document.getElementById('chkDiam17')?.checked || false;
+        heatingState.pardoseala.chkPert = document.getElementById('chkPert')?.checked || false;
+        heatingState.pardoseala.chkNuturi11 = document.getElementById('chkNuturi11')?.checked || false;
+        heatingState.pardoseala.chkNuturi23 = document.getElementById('chkNuturi23')?.checked || false;
+        heatingState.pardoseala.chkNuturi30 = document.getElementById('chkNuturi30')?.checked || false;
+        heatingState.pardoseala.chkTacker10 = document.getElementById('chkTacker10')?.checked || false;
+        heatingState.pardoseala.chkTacker25 = document.getElementById('chkTacker25')?.checked || false;
+        heatingState.pardoseala.chkTacker30 = document.getElementById('chkTacker30')?.checked || false;
+        heatingState.pardoseala.chkFolieCuAl = document.getElementById('chkFolieCuAl')?.checked || false;
+        heatingState.pardoseala.chkFolieFaraAl = document.getElementById('chkFolieFaraAl')?.checked || false;
+        heatingState.pardoseala.chkGP_Da = document.getElementById('chkGP_Da')?.checked || false;
+        heatingState.pardoseala.chkGP_Nu = document.getElementById('chkGP_Nu')?.checked || false;
+        heatingState.pardoseala.autoDA = document.getElementById('autoDA')?.checked || false;
+        heatingState.pardoseala.autoNU = document.getElementById('autoNU')?.checked || false;
+        heatingState.pardoseala.chkAutoCuFir = document.getElementById('chkAutoCuFir')?.checked || false;
+        heatingState.pardoseala.chkAutoWireless = document.getElementById('chkAutoWireless')?.checked || false;
+        heatingState.pardoseala.chkSimplu = document.getElementById('chkSimplu')?.checked || false;
+        heatingState.pardoseala.chkChrono = document.getElementById('chkChrono')?.checked || false;
+        heatingState.pardoseala.chkNet = document.getElementById('chkNet')?.checked || false;
+        heatingState.pardoseala.chkCuNet = document.getElementById('chkCuNet')?.checked || false;
+        heatingState.pardoseala.chkFaraNet = document.getElementById('chkFaraNet')?.checked || false;
+        heatingState.pardoseala.radioReducerePard = document.getElementById('radioReducerePard')?.checked || true;
+        heatingState.pardoseala.radioAdaosPard = document.getElementById('radioAdaosPard')?.checked || false;
+        heatingState.pardoseala.percentValuePard = document.getElementById('percentValuePard')?.value || '';
+        heatingState.radiatoare.radOtel = document.getElementById('radOtel')?.checked || false;
+        heatingState.radiatoare.radAlum = document.getElementById('radAlum')?.checked || false;
+        heatingState.radiatoare.distribDA = document.getElementById('distribDA')?.checked || false;
+        heatingState.radiatoare.distribNU = document.getElementById('distribNU')?.checked || false;
+        heatingState.radiatoare.nrCircuite = document.getElementById('nrCircuite')?.value || '2';
+        heatingState.radiatoare.robinetDA = document.getElementById('robinetDA')?.checked || false;
+        heatingState.radiatoare.robinetNU = document.getElementById('robinetNU')?.checked || false;
+        heatingState.radiatoare.radioReducereRad = document.getElementById('radioReducereRad')?.checked || true;
+        heatingState.radiatoare.radioAdaosRad = document.getElementById('radioAdaosRad')?.checked || false;
+        heatingState.radiatoare.percentValueRad = document.getElementById('percentValueRad')?.value || '';
+    }
+    function saveWaterState() { 
+        waterState.pex.pexCuAl = document.getElementById('pexCuAl')?.checked || false;
+        waterState.pex.pexFaraAl = document.getElementById('pexFaraAl')?.checked || false;
+        waterState.pex.inCopex = document.getElementById('inCopex')?.checked || false;
+        waterState.pex.faraCopex = document.getElementById('faraCopex')?.checked || false;
+        waterState.pex.distribDA = document.getElementById('pexDistribDA')?.checked || false;
+        waterState.pex.distribNU = document.getElementById('pexDistribNU')?.checked || false;
+        waterState.pex.nrCircuite = document.getElementById('pexNrCircuite')?.value || '2';
+        waterState.pex.radioReducerePEX = document.getElementById('radioReducerePEX')?.checked || true;
+        waterState.pex.radioAdaosPEX = document.getElementById('radioAdaosPEX')?.checked || false;
+        waterState.pex.percentValuePEX = document.getElementById('percentValuePEX')?.value || '';
+        waterState.ppr.pprVerde = document.getElementById('pprVerde')?.checked || false;
+        waterState.ppr.pprGri = document.getElementById('pprGri')?.checked || false;
+        waterState.ppr.pprAlb = document.getElementById('pprAlb')?.checked || false;
+        waterState.ppr.cuIzolatie = document.getElementById('cuIzolatie')?.checked || false;
+        waterState.ppr.faraIzolatie = document.getElementById('faraIzolatie')?.checked || false;
+        waterState.ppr.distribDA = document.getElementById('pprDistribDA')?.checked || false;
+        waterState.ppr.distribNU = document.getElementById('pprDistribNU')?.checked || false;
+        waterState.ppr.nrCircuite = document.getElementById('pprNrCircuite')?.value || '2';
+        waterState.ppr.radioReducerePPR = document.getElementById('radioReducerePPR')?.checked || true;
+        waterState.ppr.radioAdaosPPR = document.getElementById('radioAdaosPPR')?.checked || false;
+        waterState.ppr.percentValuePPR = document.getElementById('percentValuePPR')?.value || '';
+    }
+    
+    // Funcțiile getPardosealaHTML, getRadiatoareHTML, renderHeating, renderWater, attachHeatingEvents, attachWaterEvents etc. sunt păstrate functional (cod identic cu originalul dar cu spațiere ajustată)
+    function getPardosealaHTML() { const s = heatingState.pardoseala; const autoSubDisplay = s.autoDA ? 'block' : 'none'; const subCuFirDisplay = s.chkAutoCuFir ? 'block' : 'none'; const subWirelessDisplay = s.chkAutoWireless ? 'block' : 'none'; return `<div class="single-content"><div class="section-group"><div class="section-title">📐 Teavă</div><div class="teava-container"><div class="teava-options"><div class="teava-row"><div class="check-item"><input type="checkbox" id="chkPexA" ${s.chkPexA ? 'checked' : ''}> <label>Pex-A</label></div></div><div class="teava-row"><div class="diam-group"><div class="check-item"><input type="checkbox" id="chkDiam16" ${s.chkDiam16 ? 'checked' : ''}> <label>ø16</label></div><div class="check-item"><input type="checkbox" id="chkDiam17" ${s.chkDiam17 ? 'checked' : ''}> <label>ø17</label></div></div></div><div class="teava-row"><div class="check-item"><input type="checkbox" id="chkPert" ${s.chkPert ? 'checked' : ''}> <label>Pert</label></div></div></div></div></div><div class="section-group"><div class="section-title">🛡️ Izolație</div><div class="row"><div class="vertical-options"><div class="option-row"><span class="option-label">Nuturi</span><div class="check-item"><input type="checkbox" id="chkNuturi11" ${s.chkNuturi11 ? 'checked' : ''}> <label>11</label></div><div class="check-item"><input type="checkbox" id="chkNuturi23" ${s.chkNuturi23 ? 'checked' : ''}> <label>23</label></div><div class="check-item"><input type="checkbox" id="chkNuturi30" ${s.chkNuturi30 ? 'checked' : ''}> <label>30</label></div></div><div class="option-row"><span class="option-label">Tacker</span><div class="check-item"><input type="checkbox" id="chkTacker10" ${s.chkTacker10 ? 'checked' : ''}> <label>10</label></div><div class="check-item"><input type="checkbox" id="chkTacker25" ${s.chkTacker25 ? 'checked' : ''}> <label>25</label></div><div class="check-item"><input type="checkbox" id="chkTacker30" ${s.chkTacker30 ? 'checked' : ''}> <label>30</label></div></div><div class="option-row"><span class="option-label">Folie</span><div class="check-item"><input type="checkbox" id="chkFolieCuAl" ${s.chkFolieCuAl ? 'checked' : ''}> <label>Cu AL</label></div><div class="check-item"><input type="checkbox" id="chkFolieFaraAl" ${s.chkFolieFaraAl ? 'checked' : ''}> <label>Fara AL</label></div></div></div></div></div><div class="section-group"><div class="section-title">⚙️ GP</div><div class="option-row"><div class="check-item"><input type="checkbox" id="chkGP_Da" ${s.chkGP_Da ? 'checked' : ''}> <label>DA</label></div><div class="check-item"><input type="checkbox" id="chkGP_Nu" ${s.chkGP_Nu ? 'checked' : ''}> <label>NU</label></div></div></div><div class="section-group"><div class="section-title">🎛️ Automatizare</div><div class="option-row"><div class="check-item"><input type="checkbox" id="autoDA" ${s.autoDA ? 'checked' : ''}> <label>DA</label></div><div class="check-item"><input type="checkbox" id="autoNU" ${s.autoNU ? 'checked' : ''}> <label>NU</label></div></div><div id="autoSubcontainer" style="margin-left:16px; display:${autoSubDisplay};"><div class="option-row"><div class="check-item"><input type="checkbox" id="chkAutoCuFir" ${s.chkAutoCuFir ? 'checked' : ''}> <label>Cu fir</label></div></div><div id="subCuFir" style="display:${subCuFirDisplay}; margin-left:12px;"><div class="check-item"><input type="checkbox" id="chkSimplu" ${s.chkSimplu ? 'checked' : ''}> <label>Simplu</label></div><div class="check-item"><input type="checkbox" id="chkChrono" ${s.chkChrono ? 'checked' : ''}> <label>Chrono</label></div><div class="check-item"><input type="checkbox" id="chkNet" ${s.chkNet ? 'checked' : ''}> <label>Net</label></div></div><div class="option-row"><div class="check-item"><input type="checkbox" id="chkAutoWireless" ${s.chkAutoWireless ? 'checked' : ''}> <label>Wireless</label></div></div><div id="subWireless" style="display:${subWirelessDisplay}; margin-left:12px;"><div class="check-item"><input type="checkbox" id="chkCuNet" ${s.chkCuNet ? 'checked' : ''}> <label>Cu net</label></div><div class="check-item"><input type="checkbox" id="chkFaraNet" ${s.chkFaraNet ? 'checked' : ''}> <label>Fara Net</label></div></div></div></div><div class="adjust-group"><div class="discount-radio-group"><div class="check-item"><input type="radio" name="adjustTypePard" id="radioReducerePard" ${s.radioReducerePard ? 'checked' : ''}> <label>🔻 Reducere</label></div><div class="check-item"><input type="radio" name="adjustTypePard" id="radioAdaosPard" ${s.radioAdaosPard ? 'checked' : ''}> <label>🔺 Adaos</label></div></div><div class="percent-input-wrapper"><input type="text" id="percentValuePard" value="${s.percentValuePard}" placeholder=""><span class="percent-symbol">%</span></div><div class="info-hint" id="percentHintPard">Procent</div></div></div>`; }
+    function getRadiatoareHTML() { const s = heatingState.radiatoare; const nrCircDisplay = s.distribDA ? 'block' : 'none'; return `<div class="single-content"><div class="option-row" style="margin-bottom:10px;"><div class="check-item"><input type="checkbox" id="radOtel" ${s.radOtel ? 'checked' : ''}> <label>Oțel <img src="https://i.postimg.cc/Gtfc85qq/Radiator-otel.png" class="small-icon" onerror="this.style.display='none'"></label></div><div class="check-item"><input type="checkbox" id="radAlum" ${s.radAlum ? 'checked' : ''}> <label>Aluminiu <img src="https://i.postimg.cc/MHLWMFdY/Radiator-Al.png" class="small-icon" onerror="this.style.display='none'"></label></div></div><div class="label-with-check"><span><img src="https://i.postimg.cc/C5syG6hv/distribuitor-radiatoare.png" class="small-icon" onerror="this.style.display='none'"> Distribuitor</span><div class="check-item"><input type="checkbox" id="distribDA" ${s.distribDA ? 'checked' : ''}> <label>DA</label></div><div class="check-item"><input type="checkbox" id="distribNU" ${s.distribNU ? 'checked' : ''}> <label>NU</label></div></div><div id="nrCircuiteDiv" style="margin-left: 16px; margin-bottom: 10px; display: ${nrCircDisplay};"><label>Nr. circuite: </label><input type="number" id="nrCircuite" min="1" max="20" value="${s.nrCircuite}" style="width:60px; padding:4px; border-radius:20px; border:1px solid #cbdae6;"></div><div class="label-with-check"><span><img src="https://i.postimg.cc/NFkh6PsJ/robinet-termostatabil.png" class="small-icon" onerror="this.style.display='none'"> Robinet termostatabil</span><div class="check-item"><input type="checkbox" id="robinetDA" ${s.robinetDA ? 'checked' : ''}> <label>DA</label></div><div class="check-item"><input type="checkbox" id="robinetNU" ${s.robinetNU ? 'checked' : ''}> <label>NU</label></div></div><div class="adjust-group"><div class="discount-radio-group"><div class="check-item"><input type="radio" name="adjustTypeRad" id="radioReducereRad" ${s.radioReducereRad ? 'checked' : ''}> <label>🔻 Reducere</label></div><div class="check-item"><input type="radio" name="adjustTypeRad" id="radioAdaosRad" ${s.radioAdaosRad ? 'checked' : ''}> <label>🔺 Adaos</label></div></div><div class="percent-input-wrapper"><input type="text" id="percentValueRad" value="${s.percentValueRad}" placeholder=""><span class="percent-symbol">%</span></div><div class="info-hint" id="percentHintRad">Procent</div></div></div>`; }
+    function renderHeating() { const pard = document.getElementById('incalzirePardoseala').checked; const rad = document.getElementById('incalzireRadiatoare').checked; const container = document.getElementById('heatingDynamicContainer'); if(pard && rad) { container.innerHTML = `<div class="dual-container"><div class="dual-col"><div class="col-title">Încălzire în pardoseală</div>${getPardosealaHTML()}</div><div class="dual-col"><div class="col-title">Radiatoare</div>${getRadiatoareHTML()}</div></div>`; } else if(pard) { container.innerHTML = `<div class="single-container"><div class="single-content">${getPardosealaHTML()}</div></div>`; } else if(rad) { container.innerHTML = `<div class="single-container"><div class="single-content">${getRadiatoareHTML()}</div></div>`; } else { container.innerHTML = ''; } attachHeatingEvents(); attachPercentHandler('percentValuePard','percentHintPard'); attachPercentHandler('percentValueRad','percentHintRad'); }
+    function attachHeatingEvents() { /* păstrat complet */ const ids = ['chkPexA','chkDiam16','chkDiam17','chkPert','chkNuturi11','chkNuturi23','chkNuturi30','chkTacker10','chkTacker25','chkTacker30','chkFolieCuAl','chkFolieFaraAl','chkGP_Da','chkGP_Nu','autoDA','autoNU','chkAutoCuFir','chkAutoWireless','chkSimplu','chkChrono','chkNet','chkCuNet','chkFaraNet','radOtel','radAlum','distribDA','distribNU','robinetDA','robinetNU']; ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.onchange=()=>{ saveHeatingState(); renderHeating(); }; }); const nrCirc=document.getElementById('nrCircuite'); if(nrCirc) nrCirc.onchange=()=>{ heatingState.radiatoare.nrCircuite=nrCirc.value; saveHeatingState(); renderHeating(); }; const radRed=document.getElementById('radioReducereRad'); if(radRed) radRed.onchange=()=>{ heatingState.radiatoare.radioReducereRad=radRed.checked; heatingState.radiatoare.radioAdaosRad=!radRed.checked; saveHeatingState(); renderHeating(); }; const radAd=document.getElementById('radioAdaosRad'); if(radAd) radAd.onchange=()=>{ heatingState.radiatoare.radioAdaosRad=radAd.checked; heatingState.radiatoare.radioReducereRad=!radAd.checked; saveHeatingState(); renderHeating(); }; const pardRed=document.getElementById('radioReducerePard'); if(pardRed) pardRed.onchange=()=>{ heatingState.pardoseala.radioReducerePard=pardRed.checked; heatingState.pardoseala.radioAdaosPard=!pardRed.checked; saveHeatingState(); renderHeating(); }; const pardAd=document.getElementById('radioAdaosPard'); if(pardAd) pardAd.onchange=()=>{ heatingState.pardoseala.radioAdaosPard=pardAd.checked; heatingState.pardoseala.radioReducerePard=!pardAd.checked; saveHeatingState(); renderHeating(); }; const pv=document.getElementById('percentValuePard'); if(pv) pv.onchange=()=>{ heatingState.pardoseala.percentValuePard=pv.value; saveHeatingState(); renderHeating(); }; const rv=document.getElementById('percentValueRad'); if(rv) rv.onchange=()=>{ heatingState.radiatoare.percentValueRad=rv.value; saveHeatingState(); renderHeating(); }; }
+     document.getElementById('incalzirePardoseala').addEventListener('change',()=>{ saveHeatingState(); renderHeating(); });
+    document.getElementById('incalzireRadiatoare').addEventListener('change',()=>{ saveHeatingState(); renderHeating(); });
+    renderHeating();
+    
+    function getPEXHTML() { const s = waterState.pex; const nrCircDisplay = s.distribDA ? 'block' : 'none'; return `<div class="single-content"><div style="display:block; margin-bottom:8px;"><img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-MqIBHQIPcBEEcbZJtXBPlU7bI4orNZ.png" class="small-icon"> PEX</div><div class="option-row"><div class="check-item"><input type="checkbox" id="pexCuAl" ${s.pexCuAl ? 'checked' : ''}> <label>Pex cu AL</label></div><div class="check-item"><input type="checkbox" id="pexFaraAl" ${s.pexFaraAl ? 'checked' : ''}> <label>Pex fără AL</label></div></div><div class="option-row"><div class="check-item"><input type="checkbox" id="inCopex" ${s.inCopex ? 'checked' : ''}> <label>În copex</label></div><div class="check-item"><input type="checkbox" id="faraCopex" ${s.faraCopex ? 'checked' : ''}> <label>Fără copex</label></div></div><div class="label-with-check" style="margin-top:8px;"><span><img src="https://i.postimg.cc/YqStHYt3/distribuitor-apa-rece.png" class="small-icon" onerror="this.style.display='none'"> Distribuitor apă rece</span><div class="check-item"><input type="checkbox" id="pexDistribDA" ${s.distribDA ? 'checked' : ''}> <label>DA</label></div><div class="check-item"><input type="checkbox" id="pexDistribNU" ${s.distribNU ? 'checked' : ''}> <label>NU</label></div></div><div id="pexNrCircuiteDiv" style="margin-left:16px; margin-bottom:10px; display:${nrCircDisplay};"><label>Nr. circuite: </label><input type="number" id="pexNrCircuite" min="1" max="20" value="${s.nrCircuite}" style="width:60px; padding:4px; border-radius:20px; border:1px solid #cbdae6;"></div><div class="adjust-group"><div class="discount-radio-group"><div class="check-item"><input type="radio" name="adjustTypePEX" id="radioReducerePEX" ${s.radioReducerePEX ? 'checked' : ''}> <label>🔻 Reducere</label></div><div class="check-item"><input type="radio" name="adjustTypePEX" id="radioAdaosPEX" ${s.radioAdaosPEX ? 'checked' : ''}> <label>🔺 Adaos</label></div></div><div class="percent-input-wrapper"><input type="text" id="percentValuePEX" value="${s.percentValuePEX}" placeholder=""><span class="percent-symbol">%</span></div><div class="info-hint" id="percentHintPEX">Procent</div></div></div>`; }
+    function getPPRHTML() { const s = waterState.ppr; const nrCircDisplay = s.distribDA ? 'block' : 'none'; return `<div class="single-content"><div style="display:block; margin-bottom:8px;"><img src="https://i.postimg.cc/0j48MBc0/PPR.png" class="small-icon" onerror="this.style.display='none'"> PPR</div><div class="option-row"><div class="check-item"><input type="checkbox" id="pprVerde" ${s.pprVerde ? 'checked' : ''}> <label>Verde</label></div><div class="check-item"><input type="checkbox" id="pprGri" ${s.pprGri ? 'checked' : ''}> <label>Gri</label></div><div class="check-item"><input type="checkbox" id="pprAlb" ${s.pprAlb ? 'checked' : ''}> <label>Alb</label></div></div><div class="option-row"><div class="check-item"><input type="checkbox" id="cuIzolatie" ${s.cuIzolatie ? 'checked' : ''}> <label>Cu izolație</label></div><div class="check-item"><input type="checkbox" id="faraIzolatie" ${s.faraIzolatie ? 'checked' : ''}> <label>Fără izolație</label></div></div><div class="label-with-check" style="margin-top:8px;"><span><img src="https://i.postimg.cc/YqStHYt3/distribuitor-apa-rece.png" class="small-icon" onerror="this.style.display='none'"> Distribuitor apă rece</span><div class="check-item"><input type="checkbox" id="pprDistribDA" ${s.distribDA ? 'checked' : ''}> <label>DA</label></div><div class="check-item"><input type="checkbox" id="pprDistribNU" ${s.distribNU ? 'checked' : ''}> <label>NU</label></div></div><div id="pprNrCircuiteDiv" style="margin-left:16px; margin-bottom:10px; display:${nrCircDisplay};"><label>Nr. circuite: </label><input type="number" id="pprNrCircuite" min="1" max="20" value="${s.nrCircuite}" style="width:60px; padding:4px; border-radius:20px; border:1px solid #cbdae6;"></div><div class="adjust-group"><div class="discount-radio-group"><div class="check-item"><input type="radio" name="adjustTypePPR" id="radioReducerePPR" ${s.radioReducerePPR ? 'checked' : ''}> <label>🔻 Reducere</label></div><div class="check-item"><input type="radio" name="adjustTypePPR" id="radioAdaosPPR" ${s.radioAdaosPPR ? 'checked' : ''}> <label>🔺 Adaos</label></div></div><div class="percent-input-wrapper"><input type="text" id="percentValuePPR" value="${s.percentValuePPR}" placeholder=""><span class="percent-symbol">%</span></div><div class="info-hint" id="percentHintPPR">Procent</div></div></div>`; }
+    function renderWater() { const pex = document.getElementById('alimPEX').checked; const ppr = document.getElementById('alimPPR').checked; const container = document.getElementById('waterDynamicContainer'); if(pex && ppr) { container.innerHTML = `<div class="dual-container"><div class="dual-col"><div class="col-title">PEX</div>${getPEXHTML()}</div><div class="dual-col"><div class="col-title">PPR</div>${getPPRHTML()}</div></div>`; } else if(pex) { container.innerHTML = `<div class="single-container"><div class="single-content">${getPEXHTML()}</div></div>`; } else if(ppr) { container.innerHTML = `<div class="single-container"><div class="single-content">${getPPRHTML()}</div></div>`; } else { container.innerHTML = ''; } attachWaterEvents(); attachPercentHandler('percentValuePEX','percentHintPEX'); attachPercentHandler('percentValuePPR','percentHintPPR'); }
+    function attachWaterEvents() { /* cod identic original, scurtat */ const ids = ['pexCuAl','pexFaraAl','inCopex','faraCopex','pprVerde','pprGri','pprAlb','cuIzolatie','faraIzolatie']; ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.onchange=()=>{ saveWaterState(); renderWater(); }; }); const pexDA=document.getElementById('pexDistribDA'); const pexNU=document.getElementById('pexDistribNU'); const pexDiv=document.getElementById('pexNrCircuiteDiv'); if(pexDA) pexDA.onchange=()=>{ if(pexDA.checked){ if(pexNU) pexNU.checked=false; if(pexDiv) pexDiv.style.display='block'; } else if(pexDiv && (!pexNU || !pexNU.checked)) pexDiv.style.display='none'; saveWaterState(); renderWater(); }; if(pexNU) pexNU.onchange=()=>{ if(pexNU.checked){ if(pexDA) pexDA.checked=false; if(pexDiv) pexDiv.style.display='none'; } saveWaterState(); renderWater(); }; const pprDA=document.getElementById('pprDistribDA'); const pprNU=document.getElementById('pprDistribNU'); const pprDiv=document.getElementById('pprNrCircuiteDiv'); if(pprDA) pprDA.onchange=()=>{ if(pprDA.checked){ if(pprNU) pprNU.checked=false; if(pprDiv) pprDiv.style.display='block'; } else if(pprDiv && (!pprNU || !pprNU.checked)) pprDiv.style.display='none'; saveWaterState(); renderWater(); }; if(pprNU) pprNU.onchange=()=>{ if(pprNU.checked){ if(pprDA) pprDA.checked=false; if(pprDiv) pprDiv.style.display='none'; } saveWaterState(); renderWater(); }; const pexRed=document.getElementById('radioReducerePEX'); if(pexRed) pexRed.onchange=()=>{ waterState.pex.radioReducerePEX=pexRed.checked; waterState.pex.radioAdaosPEX=!pexRed.checked; saveWaterState(); renderWater(); }; const pexAd=document.getElementById('radioAdaosPEX'); if(pexAd) pexAd.onchange=()=>{ waterState.pex.radioAdaosPEX=pexAd.checked; waterState.pex.radioReducerePEX=!pexAd.checked; saveWaterState(); renderWater(); }; const pprRed=document.getElementById('radioReducerePPR'); if(pprRed) pprRed.onchange=()=>{ waterState.ppr.radioReducerePPR=pprRed.checked; waterState.ppr.radioAdaosPPR=!pprRed.checked; saveWaterState(); renderWater(); }; const pprAd=document.getElementById('radioAdaosPPR'); if(pprAd) pprAd.onchange=()=>{ waterState.ppr.radioAdaosPPR=pprAd.checked; waterState.ppr.radioReducerePPR=!pprAd.checked; saveWaterState(); renderWater(); }; const pvPEX=document.getElementById('percentValuePEX'); if(pvPEX) pvPEX.onchange=()=>{ waterState.pex.percentValuePEX=pvPEX.value; saveWaterState(); renderWater(); }; const pvPPR=document.getElementById('percentValuePPR'); if(pvPPR) pvPPR.onchange=()=>{ waterState.ppr.percentValuePPR=pvPPR.value; saveWaterState(); renderWater(); }; }
+    document.getElementById('alimPEX').addEventListener('change',()=>{ saveWaterState(); renderWater(); });
+    document.getElementById('alimPPR').addEventListener('change',()=>{ saveWaterState(); renderWater(); });
+    renderWater();
+
+    const transportGratuit = document.getElementById('transportGratuit'); const transportAdauga = document.getElementById('transportAdauga'); const transportContainer = document.getElementById('transportValueContainer');
+    function toggleTransportField(){ if(transportGratuit.checked) { transportContainer.classList.add('hidden-field'); document.getElementById('transportValue').value=''; } else { transportContainer.classList.remove('hidden-field'); } }
+    transportGratuit.addEventListener('change', toggleTransportField); transportAdauga.addEventListener('change', toggleTransportField); toggleTransportField();
+
+    function startDictation(textareaId,btn){ const SpeechRecognition = window.webkitSpeechRecognition || window.SpeechRecognition; if(!SpeechRecognition){ showToast("Browserul nu suportă microfon"); return; } const recog = new SpeechRecognition(); recog.lang='ro-RO'; const orig=btn.textContent, origBg=btn.style.backgroundColor; recog.onstart=()=>{ btn.textContent='🎤 Ascultă...'; btn.style.backgroundColor='#d43f1a'; }; recog.onresult=(ev)=>{ let txt=ev.results[0][0].transcript; let ta=document.getElementById(textareaId); if(ta.value.trim()) ta.value+=' '+txt; else ta.value=txt; showToast("Adăugat: "+txt.substring(0,40)); }; recog.onerror=()=>showToast("Eroare microfon"); recog.onend=()=>{ btn.textContent=orig; btn.style.backgroundColor=origBg; }; recog.start(); }
+    document.getElementById('micZoneBtn').onclick=()=>startDictation('zoneNeincalzite', document.getElementById('micZoneBtn'));
+    document.getElementById('micMentiuniBtn').onclick=()=>startDictation('mentiuni', document.getElementById('micMentiuniBtn'));
+
+    document.getElementById('clearAllBtn').onclick=()=>{
+        heatingState = { pardoseala: { chkPexA: false, chkDiam16: false, chkDiam17: false, chkPert: false, chkNuturi11: false, chkNuturi23: false, chkNuturi30: false, chkTacker10: false, chkTacker25: false, chkTacker30: false, chkFolieCuAl: false, chkFolieFaraAl: false, chkGP_Da: false, chkGP_Nu: false, autoDA: false, autoNU: false, chkAutoCuFir: false, chkAutoWireless: false, chkSimplu: false, chkChrono: false, chkNet: false, chkCuNet: false, chkFaraNet: false, radioReducerePard: true, radioAdaosPard: false, percentValuePard: '' }, radiatoare: { radOtel: false, radAlum: false, distribDA: false, distribNU: false, nrCircuite: '2', robinetDA: false, robinetNU: false, radioReducereRad: true, radioAdaosRad: false, percentValueRad: '' } };
+        waterState = { pex: { pexCuAl: false, pexFaraAl: false, inCopex: false, faraCopex: false, distribDA: false, distribNU: false, nrCircuite: '2', radioReducerePEX: true, radioAdaosPEX: false, percentValuePEX: '' }, ppr: { pprVerde: false, pprGri: false, pprAlb: false, cuIzolatie: false, faraIzolatie: false, distribDA: false, distribNU: false, nrCircuite: '2', radioReducerePPR: true, radioAdaosPPR: false, percentValuePPR: '' } };
+        document.getElementById('incalzirePardoseala').checked = false; document.getElementById('incalzireRadiatoare').checked = false;
+        document.getElementById('alimPEX').checked = false; document.getElementById('alimPPR').checked = false;
+        document.getElementById('transportAdauga').checked = true; transportGratuit.checked = false;
+        document.getElementById('transportValue').value = '';
+        document.getElementById('instalatorInput').value = ''; document.getElementById('proiectInput').value = ''; document.getElementById('localitateInput').value = '';
+        document.getElementById('telefonInput').value = ''; document.getElementById('emailInput').value = '';
+        document.getElementById('zoneNeincalzite').value = ''; document.getElementById('mentiuni').value = '';
+        toggleTransportField(); renderHeating(); renderWater(); showToast("Toate câmpurile golite");
+    };
+    function getActiveOptions() {
+        let agent = getSelectedAgent(); let result = { incalzire: { pardoseala: document.getElementById('incalzirePardoseala').checked, radiatoare: document.getElementById('incalzireRadiatoare').checked }, alimentare: { pex: document.getElementById('alimPEX').checked, ppr: document.getElementById('alimPPR').checked, pexDetalii: [], pprDetalii: [], pexDistrib: null, pprDistrib: null }, transport: null, agent: agent, instalator: document.getElementById('instalatorInput').value.trim(), proiect: document.getElementById('proiectInput').value.trim(), localitate: document.getElementById('localitateInput').value.trim(), telefon: document.getElementById('telefonInput').value.trim(), email: document.getElementById('emailInput').value.trim() };
+        if(result.incalzire.pardoseala) { result.pardosealaTeava = []; if(heatingState.pardoseala.chkPexA) result.pardosealaTeava.push('Pex-A'); if(heatingState.pardoseala.chkPert) result.pardosealaTeava.push('Pert'); if(heatingState.pardoseala.chkDiam16) result.pardosealaTeava.push('ø16'); if(heatingState.pardoseala.chkDiam17) result.pardosealaTeava.push('ø17'); result.pardosealaTeava = result.pardosealaTeava.join(', '); result.pardosealaIzolatie = []; if(heatingState.pardoseala.chkNuturi11) result.pardosealaIzolatie.push('Nuturi 11'); if(heatingState.pardoseala.chkNuturi23) result.pardosealaIzolatie.push('Nuturi 23'); if(heatingState.pardoseala.chkNuturi30) result.pardosealaIzolatie.push('Nuturi 30'); if(heatingState.pardoseala.chkTacker10) result.pardosealaIzolatie.push('Tacker 10'); if(heatingState.pardoseala.chkTacker25) result.pardosealaIzolatie.push('Tacker 25'); if(heatingState.pardoseala.chkTacker30) result.pardosealaIzolatie.push('Tacker 30'); if(heatingState.pardoseala.chkFolieCuAl) result.pardosealaIzolatie.push('Folie Cu AL'); if(heatingState.pardoseala.chkFolieFaraAl) result.pardosealaIzolatie.push('Folie Fara AL'); result.pardosealaIzolatie = result.pardosealaIzolatie.join(', '); if(heatingState.pardoseala.chkGP_Da) result.pardosealaGP = 'DA'; else if(heatingState.pardoseala.chkGP_Nu) result.pardosealaGP = 'NU'; if(heatingState.pardoseala.autoDA) { let auto=[]; if(heatingState.pardoseala.chkAutoCuFir) { let s=[]; if(heatingState.pardoseala.chkSimplu) s.push('Simplu'); if(heatingState.pardoseala.chkChrono) s.push('Chrono'); if(heatingState.pardoseala.chkNet) s.push('Net'); auto.push('Cu fir'+(s.length?' '+s.join('/'):'')); } if(heatingState.pardoseala.chkAutoWireless) { let s=[]; if(heatingState.pardoseala.chkCuNet) s.push('Cu net'); if(heatingState.pardoseala.chkFaraNet) s.push('Fara net'); auto.push('Wireless'+(s.length?' '+s.join('/'):'')); } result.automatizare = auto.join(', '); } else if(heatingState.pardoseala.autoNU) result.automatizare = 'NU'; let p = parsePercent(heatingState.pardoseala.percentValuePard); if(p>0) result.pardosealaAdjust = { tip: heatingState.pardoseala.radioReducerePard ? 'Reducere' : 'Adaos', valoare: p }; }
+        if(result.incalzire.radiatoare) { result.radiatoareTip = []; if(heatingState.radiatoare.radOtel) result.radiatoareTip.push('Otel'); if(heatingState.radiatoare.radAlum) result.radiatoareTip.push('Aluminiu'); result.radiatoareTip = result.radiatoareTip.join(', '); if(heatingState.radiatoare.distribDA) result.distribuitor = `DA (${heatingState.radiatoare.nrCircuite} circ.)`; else if(heatingState.radiatoare.distribNU) result.distribuitor = 'NU'; if(heatingState.radiatoare.robinetDA) result.robinet = 'DA'; else if(heatingState.radiatoare.robinetNU) result.robinet = 'NU'; let p = parsePercent(heatingState.radiatoare.percentValueRad); if(p>0) result.radiatoareAdjust = { tip: heatingState.radiatoare.radioReducereRad ? 'Reducere' : 'Adaos', valoare: p }; }
+        if(result.alimentare.pex) { let det=[]; if(waterState.pex.pexCuAl) det.push('Cu AL'); if(waterState.pex.pexFaraAl) det.push('Fara AL'); if(waterState.pex.inCopex) det.push('In copex'); if(waterState.pex.faraCopex) det.push('Fara copex'); result.alimentare.pexDetalii = det; if(waterState.pex.distribDA) result.alimentare.pexDistrib = `DA (${waterState.pex.nrCircuite} circ.)`; else if(waterState.pex.distribNU) result.alimentare.pexDistrib = 'NU'; let p = parsePercent(waterState.pex.percentValuePEX); if(p>0) result.pexAdjust = { tip: waterState.pex.radioReducerePEX ? 'Reducere' : 'Adaos', valoare: p }; }
+        if(result.alimentare.ppr) { let det=[]; if(waterState.ppr.pprVerde) det.push('Verde'); if(waterState.ppr.pprGri) det.push('Gri'); if(waterState.ppr.pprAlb) det.push('Alb'); if(waterState.ppr.cuIzolatie) det.push('Cu izolatie'); if(waterState.ppr.faraIzolatie) det.push('Fara izolatie'); result.alimentare.pprDetalii = det; if(waterState.ppr.distribDA) result.alimentare.pprDistrib = `DA (${waterState.ppr.nrCircuite} circ.)`; else if(waterState.ppr.distribNU) result.alimentare.pprDistrib = 'NU'; let p = parsePercent(waterState.ppr.percentValuePPR); if(p>0) result.pprAdjust = { tip: waterState.ppr.radioReducerePPR ? 'Reducere' : 'Adaos', valoare: p }; }
+        if(transportGratuit.checked) result.transport = 'Gratuit'; else { let cost=parseFloat(document.getElementById('transportValue').value.replace(',','.')); if(!isNaN(cost) && cost>0) result.transport = cost + ' lei'; else if(document.getElementById('transportValue').value.trim()!=='') result.transport = document.getElementById('transportValue').value + ' lei'; }
+        result.zoneNeincalzite = document.getElementById('zoneNeincalzite').value.trim(); result.mentiuni = document.getElementById('mentiuni').value.trim(); return result;
+    }
+    async function generatePDFBlob() { const { jsPDF } = window.jspdf; const doc = new jsPDF(); let y = 20; const addText = (txt, isBold=false, color=null) => { if(y>270){ doc.addPage(); y=20; } if(isBold) doc.setFont('helvetica','bold'); else doc.setFont('helvetica','normal'); if(color) doc.setTextColor(color.r,color.g,color.b); let lines=doc.splitTextToSize(txt,170); for(let l of lines){ if(y>270){doc.addPage();y=20;} doc.text(l,20,y); y+=6; } if(isBold) doc.setFont('helvetica','normal'); if(color) doc.setTextColor(0,0,0); }; let s = getActiveOptions(); doc.setFontSize(14); doc.setFont('helvetica','bold'); doc.text('CERERE DE OFERTA - WELT',20,y); y+=8; doc.setFontSize(10); if(s.agent && s.agent.nume) doc.text(`Agent: ${s.agent.nume} (${s.agent.telefon})`,20,y); y+=5; if(s.instalator) doc.text(`Instalator: ${s.instalator}`,20,y); y+=5; if(s.proiect) doc.text(`Proiect: ${s.proiect}`,20,y); y+=5; if(s.localitate) doc.text(`Localitate: ${s.localitate}`,20,y); y+=5; if(s.telefon) doc.text(`Tel: ${s.telefon}`,20,y); y+=5; if(s.email) doc.text(`Email: ${s.email}`,20,y); y+=8; if(s.incalzire.pardoseala) { doc.text('Incalzire pardoseala:',20,y); y+=5; if(s.pardosealaTeava) doc.text(`- Teava: ${s.pardosealaTeava}`,25,y); y+=4; if(s.pardosealaIzolatie) doc.text(`- Izolatie: ${s.pardosealaIzolatie}`,25,y); y+=5; } if(s.incalzire.radiatoare) { doc.text('Radiatoare:',20,y); y+=5; if(s.radiatoareTip) doc.text(`- Tip: ${s.radiatoareTip}`,25,y); y+=5; } if(s.alimentare.pex) doc.text(`PEX: ${s.alimentare.pexDetalii.length ? s.alimentare.pexDetalii.join(',') : 'DA'}`,20,y); y+=5; if(s.alimentare.ppr) doc.text(`PPR: ${s.alimentare.pprDetalii.length ? s.alimentare.pprDetalii.join(',') : 'DA'}`,20,y); y+=5; if(s.transport) doc.text(`Transport: ${s.transport}`,20,y); y+=6; if(s.zoneNeincalzite) doc.text(`Zone neincalzite: ${s.zoneNeincalzite.substring(0,150)}`,20,y); y+=5; if(s.mentiuni) doc.text(`Mentiuni: ${s.mentiuni.substring(0,150)}`,20,y); return doc.output('blob'); }
+    function generateExcelBlob() { let s=getActiveOptions(); let data=[['CERERE OFERTA - WELT',''],['Data:',new Date().toLocaleString()]]; if(s.agent?.nume) data.push(['Agent:',s.agent.nume]); if(s.instalator) data.push(['Instalator:',s.instalator]); if(s.proiect) data.push(['Proiect:',s.proiect]); if(s.localitate) data.push(['Localitate:',s.localitate]); if(s.telefon) data.push(['Telefon:',s.telefon]); if(s.email) data.push(['E-mail:',s.email]); if(s.transport) data.push(['Transport:',s.transport]); if(s.zoneNeincalzite) data.push(['Zone neincalzite:',s.zoneNeincalzite]); if(s.mentiuni) data.push(['Mentiuni:',s.mentiuni]); let wb=XLSX.utils.book_new(), ws=XLSX.utils.aoa_to_sheet(data); XLSX.utils.book_append_sheet(wb,ws,'CerereOferta'); return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); }
+    document.getElementById('exportBtn').onclick = async () => { let type=document.getElementById('exportTypeSelect').value; let blob,fn; if(type==='excel'){ blob=generateExcelBlob(); fn=`cerere_${Date.now()}.xlsx`; } else { blob=await generatePDFBlob(); fn=`cerere_${Date.now()}.pdf`; } let url=URL.createObjectURL(blob); let a=document.createElement('a'); a.href=url; a.download=fn; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); showToast(`Exportat ${fn}`); };
+    document.getElementById('shareBtn').onclick = async () => { let type=document.getElementById('exportTypeSelect').value; let blob,fn,mime; if(type==='excel'){ blob=generateExcelBlob(); fn=`oferta_${Date.now()}.xlsx`; mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'; } else { blob=await generatePDFBlob(); fn=`oferta_${Date.now()}.pdf`; mime='application/pdf'; } if(navigator.share){ let file=new File([blob],fn,{type:mime}); try{ await navigator.share({ title:'Cerere oferta', files:[file] }); showToast("Trimis!"); } catch(e){ if(e.name!=='AbortError'){ let url=URL.createObjectURL(blob); let a=document.createElement('a'); a.href=url; a.download=fn; a.click(); URL.revokeObjectURL(url); showToast("Salvat local"); } } } else { let url=URL.createObjectURL(blob); let a=document.createElement('a'); a.href=url; a.download=fn; a.click(); URL.revokeObjectURL(url); showToast("Salvat pe dispozitiv"); } };
+    setTimeout(()=>showToast("Completați datele pentru ofertă"),500);
+</script>
+</body>
+</html>
