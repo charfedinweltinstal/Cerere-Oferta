@@ -177,7 +177,6 @@
         <div class="row-fields"><div class="info-field"><label>Telefon</label><input type="tel" id="telefonInput" placeholder="Numar de telefon"></div><div class="info-field"><label>E-mail</label><input type="email" id="emailInput" placeholder="Adresa e-mail"></div></div>
     </div>
 
-    <!-- Card Incalzire -->
     <div class="generic-card">
         <div class="card-title"><h2>🔥 Incalzire</h2></div>
         <div class="card-options">
@@ -187,7 +186,6 @@
         <div id="heatingDynamicContainer"></div>
     </div>
 
-    <!-- Card Alimentare apa rece/calda -->
     <div class="generic-card">
         <div class="card-title"><h2>💧 Alimentare apa rece/calda</h2></div>
         <div class="card-options">
@@ -197,7 +195,6 @@
         <div id="waterDynamicContainer"></div>
     </div>
 
-    <!-- Doar transport -->
     <div class="generic-card" style="padding:20px 24px;">
         <div class="transport-group" style="border-top: none; margin-top: 0; padding-top: 0; gap: 16px; display: flex; align-items: center;">
             <img src="https://i.postimg.cc/T1sRL4C7/transport.png" alt="Transport" class="transport-icon" onerror="this.style.display='none'">
@@ -215,11 +212,30 @@
 <div id="toastMsg" class="toast-msg"></div>
 
 <script>
-    // Funcție pentru normalizarea textului și eliminarea caracterelor speciale invizibile (problema iPhone)
+    // Funcție pentru normalizarea textului și înlocuirea diacriticelor problematice
     function normalizeText(str) {
         if (!str) return '';
-        // Elimina caracterele de control si caracterele speciale care apar pe iPhone (&l&n&s...)
-        return str.normalize('NFKC').replace(/[\u0000-\u001F\u007F-\u009F]/g, '').replace(/&[a-z];/g, '').replace(/[&]([a-z])/gi, '$1');
+        return str.normalize('NFKC');
+    }
+    
+    // Funcție specifică pentru PDF - înlocuiește caracterele problematice
+    function fixDiacriticsForPDF(text) {
+        if (!text) return '';
+        // Înlocuim caracterele cu virgulă (ă, ș, ț) cu variantele cu sedilă (care sunt suportate)
+        // și păstrăm â, î care merg bine
+        const replacements = {
+            'ă': 'a',      // fallback simplu
+            'ș': 's',
+            'ț': 't',
+            'Ă': 'A',
+            'Ș': 'S',
+            'Ț': 'T'
+        };
+        let result = text;
+        for (let [search, replace] of Object.entries(replacements)) {
+            result = result.replace(new RegExp(search, 'g'), replace);
+        }
+        return result;
     }
 
     function showToast(msg){ let t=document.getElementById('toastMsg'); t.textContent=msg; t.style.opacity='1'; setTimeout(()=>t.style.opacity='0',3000); }
@@ -370,23 +386,21 @@
         const ids=['pexCuAl','pexFaraAl','inCopex','faraCopex','pprVerde','pprGri','pprAlb','cuIzolatie','faraIzolatie'];
         ids.forEach(id=>{const el=document.getElementById(id);if(el)el.onchange=()=>{saveWaterState();renderWater();};});
         
-        // PEX Distrib Rece
         const pexReceDA=document.getElementById('pexDistribReceDA'); const pexReceNU=document.getElementById('pexDistribReceNU'); const pexReceDiv=document.getElementById('pexNrCircuiteReceDiv');
         if(pexReceDA){ pexReceDA.onchange=()=>{ if(pexReceDA.checked){ if(pexReceNU) pexReceNU.checked=false; if(pexReceDiv) pexReceDiv.style.display='block'; } else if(pexReceDiv&&(!pexReceNU||!pexReceNU.checked)) pexReceDiv.style.display='none'; saveWaterState(); renderWater(); }; }
         if(pexReceNU){ pexReceNU.onchange=()=>{ if(pexReceNU.checked){ if(pexReceDA) pexReceDA.checked=false; if(pexReceDiv) pexReceDiv.style.display='none'; } saveWaterState(); renderWater(); }; }
         const pexReceNr=document.getElementById('pexNrCircuiteRece'); if(pexReceNr) pexReceNr.onchange=()=>{ waterState.pex.nrCircuiteRece=pexReceNr.value; saveWaterState(); };
-        // PEX Distrib Calda
+        
         const pexCaldaDA=document.getElementById('pexDistribCaldaDA'); const pexCaldaNU=document.getElementById('pexDistribCaldaNU'); const pexCaldaDiv=document.getElementById('pexNrCircuiteCaldaDiv');
         if(pexCaldaDA){ pexCaldaDA.onchange=()=>{ if(pexCaldaDA.checked){ if(pexCaldaNU) pexCaldaNU.checked=false; if(pexCaldaDiv) pexCaldaDiv.style.display='block'; } else if(pexCaldaDiv&&(!pexCaldaNU||!pexCaldaNU.checked)) pexCaldaDiv.style.display='none'; saveWaterState(); renderWater(); }; }
         if(pexCaldaNU){ pexCaldaNU.onchange=()=>{ if(pexCaldaNU.checked){ if(pexCaldaDA) pexCaldaDA.checked=false; if(pexCaldaDiv) pexCaldaDiv.style.display='none'; } saveWaterState(); renderWater(); }; }
         const pexCaldaNr=document.getElementById('pexNrCircuiteCalda'); if(pexCaldaNr) pexCaldaNr.onchange=()=>{ waterState.pex.nrCircuiteCalda=pexCaldaNr.value; saveWaterState(); };
         
-        // PPR Distrib Rece
         const pprReceDA=document.getElementById('pprDistribReceDA'); const pprReceNU=document.getElementById('pprDistribReceNU'); const pprReceDiv=document.getElementById('pprNrCircuiteReceDiv');
         if(pprReceDA){ pprReceDA.onchange=()=>{ if(pprReceDA.checked){ if(pprReceNU) pprReceNU.checked=false; if(pprReceDiv) pprReceDiv.style.display='block'; } else if(pprReceDiv&&(!pprReceNU||!pprReceNU.checked)) pprReceDiv.style.display='none'; saveWaterState(); renderWater(); }; }
         if(pprReceNU){ pprReceNU.onchange=()=>{ if(pprReceNU.checked){ if(pprReceDA) pprReceDA.checked=false; if(pprReceDiv) pprReceDiv.style.display='none'; } saveWaterState(); renderWater(); }; }
         const pprReceNr=document.getElementById('pprNrCircuiteRece'); if(pprReceNr) pprReceNr.onchange=()=>{ waterState.ppr.nrCircuiteRece=pprReceNr.value; saveWaterState(); };
-        // PPR Distrib Calda
+        
         const pprCaldaDA=document.getElementById('pprDistribCaldaDA'); const pprCaldaNU=document.getElementById('pprDistribCaldaNU'); const pprCaldaDiv=document.getElementById('pprNrCircuiteCaldaDiv');
         if(pprCaldaDA){ pprCaldaDA.onchange=()=>{ if(pprCaldaDA.checked){ if(pprCaldaNU) pprCaldaNU.checked=false; if(pprCaldaDiv) pprCaldaDiv.style.display='block'; } else if(pprCaldaDiv&&(!pprCaldaNU||!pprCaldaNU.checked)) pprCaldaDiv.style.display='none'; saveWaterState(); renderWater(); }; }
         if(pprCaldaNU){ pprCaldaNU.onchange=()=>{ if(pprCaldaNU.checked){ if(pprCaldaDA) pprCaldaDA.checked=false; if(pprCaldaDiv) pprCaldaDiv.style.display='none'; } saveWaterState(); renderWater(); }; }
@@ -449,6 +463,7 @@
         document.getElementById('zoneNeincalzite').value = ''; document.getElementById('mentiuni').value = '';
         toggleTransportField(); renderHeating(); renderWater(); showToast("Toate campurile golite");
     };
+    
     function getActiveOptions() { 
         let agent = getSelectedAgent(); 
         let result = { 
@@ -471,9 +486,234 @@
         return result;
     }
     
-    async function generatePDFBlob() { const { jsPDF } = window.jspdf; const doc = new jsPDF(); let y = 2; const addText = (txt, isBold=false, color=null) => { if(y>270) { doc.addPage(); y=20; } if(isBold) doc.setFont('helvetica', 'bold'); else doc.setFont('helvetica', 'normal'); if(color) doc.setTextColor(color.r, color.g, color.b); let lines=doc.splitTextToSize(txt,170); for(let l of lines) { if(y>270){doc.addPage();y=20;} doc.text(l,20,y); y+=6; } if(isBold) doc.setFont('helvetica', 'normal'); if(color) doc.setTextColor(0,0,0); }; try { const img=new Image(); img.crossOrigin="Anonymous"; await new Promise((res,rej)=>{ img.onload=res; img.onerror=rej; img.src='https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Weltlogo-Oxzx8XTaNAoyRppSux4P2POW8a5JxS.jpg'; setTimeout(rej,2000); }); if(img.width>0) { const w=40, h=(img.height*w)/img.width; doc.addImage(img,'JPEG',20,y,w,h,undefined,'SLOW'); y+=h+3; } } catch(e) { y+=5; } let s = getActiveOptions(); if(s.agent && s.agent.nume) { doc.setFontSize(11); doc.setFont('helvetica','bold'); doc.text(`Agent: ${s.agent.nume}`,20,y); y+=7; doc.setFont('helvetica','normal'); doc.text(`Tel: ${s.agent.telefon}   Email: ${s.agent.email}`,20,y); y+=7; y+=4; } doc.setFontSize(18); doc.setFont('helvetica','bold'); doc.text('CERERE DE OFERTA - WELT',20,y); y+=10; doc.setFontSize(11); let infoLinesCount = 0; if(s.instalator) infoLinesCount++; if(s.telefon) infoLinesCount++; if(s.email) infoLinesCount++; if(s.proiect) infoLinesCount++; if(s.localitate) infoLinesCount++; let rectHeight = infoLinesCount * 8 + 3; const rectX = 15, rectY = y - 6, rectW = 180; doc.setFillColor(254, 253, 240); doc.roundedRect(rectX, rectY, rectW, rectHeight, 5, 5, 'F'); doc.setDrawColor(0); doc.roundedRect(rectX, rectY, rectW, rectHeight, 5, 5); let innerY = y; if(s.instalator) { doc.text(`Instalator: ${s.instalator}`, 22, innerY); innerY += 8; } if(s.telefon) { doc.text(`Telefon: ${s.telefon}`, 22, innerY); innerY += 8; } if(s.email) { doc.text(`E-mail: ${s.email}`, 22, innerY); innerY += 8; } if(s.proiect) { doc.text(`Proiect: ${s.proiect}`, 22, innerY); innerY += 8; } if(s.localitate) { doc.text(`Localitate: ${s.localitate}`, 22, innerY); innerY += 8; } y = rectY + rectHeight + 5; function addSeparator() { doc.setDrawColor(200, 200, 200); doc.line(20, y-2, 190, y-2); doc.setDrawColor(0); y+=2; } if(s.incalzire.pardoseala || s.incalzire.radiatoare) { addText('Incalzire:', true, {r:25, g:55, b:85}); if(s.incalzire.pardoseala) { addText('  Pardoseala:', false, {r:0, g:100, b:0}); if(s.pardosealaTeava) addText('    • Teava: '+s.pardosealaTeava); if(s.pardosealaIzolatie) addText('    • Izolatie: '+s.pardosealaIzolatie); if(s.pardosealaGP) addText('    • GP: '+s.pardosealaGP); if(s.automatizare) addText('    • Automatizare: '+s.automatizare); if(s.pardosealaAdjust) addText('    • Ajustare: '+s.pardosealaAdjust.tip+' '+s.pardosealaAdjust.valoare+'%'); } if(s.incalzire.radiatoare) { addText('  Radiatoare:', false, {r:0, g:100, b:0}); if(s.radiatoareTip) addText('    • '+s.radiatoareTip); if(s.distribuitor) addText('    • Distribuitor: '+s.distribuitor); if(s.robinet) addText('    • Robinet termostatabil: '+s.robinet); if(s.radiatoareAdjust) addText('    • Ajustare: '+s.radiatoareAdjust.tip+' '+s.radiatoareAdjust.valoare+'%'); } y+=2; addSeparator(); } if(s.alimentare.pex || s.alimentare.ppr) { addText('Alimentare apa rece/calda:', true, {r:25, g:55, b:85}); if(s.alimentare.pex) { addText('  • PEX', false, {r:0, g:100, b:0}); if(s.alimentare.pexDetalii.length) addText('    • '+s.alimentare.pexDetalii.join(', ')); if(s.pexDistribRece) addText('    • Distribuitor apa rece: '+s.pexDistribRece); if(s.pexDistribCalda) addText('    • Distribuitor apa calda: '+s.pexDistribCalda); if(s.pexAdjust) addText('    • Ajustare: '+s.pexAdjust.tip+' '+s.pexAdjust.valoare+'%'); } if(s.alimentare.ppr) { addText('  • PPR', false, {r:0, g:100, b:0}); if(s.alimentare.pprDetalii.length) addText('    • '+s.alimentare.pprDetalii.join(', ')); if(s.pprDistribRece) addText('    • Distribuitor apa rece: '+s.pprDistribRece); if(s.pprDistribCalda) addText('    • Distribuitor apa calda: '+s.pprDistribCalda); if(s.pprAdjust) addText('    • Ajustare: '+s.pprAdjust.tip+' '+s.pprAdjust.valoare+'%'); } y+=2; addSeparator(); } if(s.transport) { addText('Cost transport:', true, {r:25, g:55, b:85}); addText('  • '+s.transport); y+=2; addSeparator(); } if(s.zoneNeincalzite) { addText('Zone neincalzite:', true, {r:25, g:55, b:85}); s.zoneNeincalzite.split('\n').forEach(l=>addText('  '+l)); y+=2; addSeparator(); } if(s.mentiuni) { addText('Mentiuni:', true, {r:25, g:55, b:85}); s.mentiuni.split('\n').forEach(l=>addText('  '+l)); } return doc.output('blob'); }
-    function generateExcelBlob() { let s=getActiveOptions(); let data=[['CERERE OFERTA - WELT',''],['Data:',new Date().toLocaleString()]]; if(s.agent && s.agent.nume) data.push(['Agent:',`${s.agent.nume} | Tel: ${s.agent.telefon} | Email: ${s.agent.email}`]); if(s.instalator) data.push(['Instalator:',s.instalator]); if(s.proiect) data.push(['Proiect:',s.proiect]); if(s.localitate) data.push(['Localitate:',s.localitate]); if(s.telefon) data.push(['Telefon:',s.telefon]); if(s.email) data.push(['E-mail:',s.email]); data.push(['','']); if(s.incalzire.pardoseala) data.push(['Incalzire pardoseala','DA']); if(s.incalzire.radiatoare) data.push(['Incalzire radiatoare','DA']); if(s.pardosealaTeava) data.push(['Teava pardoseala',s.pardosealaTeava]); if(s.pardosealaIzolatie) data.push(['Izolatie pardoseala',s.pardosealaIzolatie]); if(s.pardosealaGP) data.push(['GP',s.pardosealaGP]); if(s.automatizare) data.push(['Automatizare',s.automatizare]); if(s.pardosealaAdjust) data.push(['Ajustare pardoseala',`${s.pardosealaAdjust.tip} ${s.pardosealaAdjust.valoare}%`]); if(s.radiatoareTip) data.push(['Tip radiator',s.radiatoareTip]); if(s.distribuitor) data.push(['Distribuitor',s.distribuitor]); if(s.robinet) data.push(['Robinet termostatabil',s.robinet]); if(s.radiatoareAdjust) data.push(['Ajustare radiatoare',`${s.radiatoareAdjust.tip} ${s.radiatoareAdjust.valoare}%`]); if(s.alimentare.pex) { data.push(['Alimentare PEX',s.alimentare.pexDetalii.join(', ')||'DA']); if(s.pexDistribRece) data.push(['Distribuitor apa rece (PEX)',s.pexDistribRece]); if(s.pexDistribCalda) data.push(['Distribuitor apa calda (PEX)',s.pexDistribCalda]); if(s.pexAdjust) data.push(['Ajustare PEX',`${s.pexAdjust.tip} ${s.pexAdjust.valoare}%`]); } if(s.alimentare.ppr) { data.push(['Alimentare PPR',s.alimentare.pprDetalii.join(', ')||'DA']); if(s.pprDistribRece) data.push(['Distribuitor apa rece (PPR)',s.pprDistribRece]); if(s.pprDistribCalda) data.push(['Distribuitor apa calda (PPR)',s.pprDistribCalda]); if(s.pprAdjust) data.push(['Ajustare PPR',`${s.pprAdjust.tip} ${s.pprAdjust.valoare}%`]); } if(s.transport) data.push(['Cost transport',s.transport]); if(s.zoneNeincalzite) data.push(['Zone neincalzite',s.zoneNeincalzite]); if(s.mentiuni) data.push(['Mentiuni',s.mentiuni]); let wb=XLSX.utils.book_new(), ws=XLSX.utils.aoa_to_sheet(data); ws['!cols']=[{wch:28},{wch:60}]; XLSX.utils.book_append_sheet(wb,ws,'CerereOferta'); return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); }
-    document.getElementById('exportBtn').onclick = async () => { let type=document.getElementById('exportTypeSelect').value; let blob,fn; if(type==='excel'){ blob=generateExcelBlob(); fn=`cerere_${Date.now()}.xlsx`; } else { blob=await generatePDFBlob(); fn=`cerere_${Date.now()}.pdf`; } let url=URL.createObjectURL(blob); let a=document.createElement('a'); a.href=url; a.download=fn; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); showToast(`Exportat ${fn}`); };
+    async function generatePDFBlob() { 
+        const { jsPDF } = window.jspdf; 
+        const doc = new jsPDF();
+        
+        let y = 20;
+        const pageHeight = doc.internal.pageSize.height;
+        const marginLeft = 20;
+        const maxWidth = 170;
+        
+        const addText = (txt, isBold = false, fontSize = 11) => {
+            if (y > pageHeight - 20) {
+                doc.addPage();
+                y = 20;
+            }
+            doc.setFontSize(fontSize);
+            doc.setFont('helvetica', isBold ? 'bold' : 'normal');
+            // Aplicăm fixul pentru diacritice problematice
+            const fixedText = fixDiacriticsForPDF(txt);
+            const lines = doc.splitTextToSize(fixedText, maxWidth);
+            for (let line of lines) {
+                if (y > pageHeight - 20) {
+                    doc.addPage();
+                    y = 20;
+                }
+                doc.text(line, marginLeft, y);
+                y += 6;
+            }
+            doc.setFont('helvetica', 'normal');
+        };
+        
+        // Adăugăm logo-ul
+        try {
+            const img = new Image();
+            img.crossOrigin = "Anonymous";
+            await new Promise((res, rej) => {
+                img.onload = res;
+                img.onerror = rej;
+                img.src = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Weltlogo-Oxzx8XTaNAoyRppSux4P2POW8a5JxS.jpg';
+                setTimeout(rej, 2000);
+            });
+            if (img.width > 0) {
+                const w = 40, h = (img.height * w) / img.width;
+                doc.addImage(img, 'JPEG', marginLeft, y, w, h, undefined, 'SLOW');
+                y += h + 5;
+            }
+        } catch(e) {
+            y += 5;
+        }
+        
+        let s = getActiveOptions();
+        
+        // Agent info
+        if (s.agent && s.agent.nume) {
+            addText(`Agent: ${s.agent.nume}`, true, 12);
+            addText(`Tel: ${s.agent.telefon}   Email: ${s.agent.email}`, false, 10);
+            y += 4;
+        }
+        
+        // Titlu
+        addText('CERERE DE OFERTA - WELT', true, 18);
+        y += 6;
+        
+        // Info client (cu fundal)
+        let infoLines = [];
+        if (s.instalator) infoLines.push(`Instalator: ${s.instalator}`);
+        if (s.telefon) infoLines.push(`Telefon: ${s.telefon}`);
+        if (s.email) infoLines.push(`E-mail: ${s.email}`);
+        if (s.proiect) infoLines.push(`Proiect: ${s.proiect}`);
+        if (s.localitate) infoLines.push(`Localitate: ${s.localitate}`);
+        
+        if (infoLines.length > 0) {
+            const rectHeight = infoLines.length * 7 + 8;
+            doc.setFillColor(254, 253, 240);
+            doc.roundedRect(marginLeft - 3, y - 5, maxWidth + 6, rectHeight, 5, 5, 'F');
+            doc.setDrawColor(200, 200, 200);
+            doc.roundedRect(marginLeft - 3, y - 5, maxWidth + 6, rectHeight, 5, 5);
+            doc.setDrawColor(0);
+            for (let line of infoLines) {
+                addText(line, false, 10);
+            }
+            y += 4;
+        }
+        
+        y += 6;
+        
+        // Funcție pentru separatoare
+        const addSeparator = () => {
+            doc.setDrawColor(200, 200, 200);
+            doc.line(marginLeft, y, marginLeft + maxWidth, y);
+            doc.setDrawColor(0);
+            y += 4;
+        };
+        
+        // Încălzire
+        if (s.incalzire.pardoseala || s.incalzire.radiatoare) {
+            addText('Incalzire:', true, 14);
+            if (s.incalzire.pardoseala) {
+                addText('  Pardoseala:', false, 12);
+                if (s.pardosealaTeava) addText('    • Teava: ' + s.pardosealaTeava, false, 10);
+                if (s.pardosealaIzolatie) addText('    • Izolatie: ' + s.pardosealaIzolatie, false, 10);
+                if (s.pardosealaGP) addText('    • GP: ' + s.pardosealaGP, false, 10);
+                if (s.automatizare) addText('    • Automatizare: ' + s.automatizare, false, 10);
+                if (s.pardosealaAdjust) addText('    • Ajustare: ' + s.pardosealaAdjust.tip + ' ' + s.pardosealaAdjust.valoare + '%', false, 10);
+            }
+            if (s.incalzire.radiatoare) {
+                addText('  Radiatoare:', false, 12);
+                if (s.radiatoareTip) addText('    • ' + s.radiatoareTip, false, 10);
+                if (s.distribuitor) addText('    • Distribuitor: ' + s.distribuitor, false, 10);
+                if (s.robinet) addText('    • Robinet termostatabil: ' + s.robinet, false, 10);
+                if (s.radiatoareAdjust) addText('    • Ajustare: ' + s.radiatoareAdjust.tip + ' ' + s.radiatoareAdjust.valoare + '%', false, 10);
+            }
+            y += 4;
+            addSeparator();
+        }
+        
+        // Alimentare apă
+        if (s.alimentare.pex || s.alimentare.ppr) {
+            addText('Alimentare apa rece/calda:', true, 14);
+            if (s.alimentare.pex) {
+                addText('  • PEX', false, 12);
+                if (s.alimentare.pexDetalii.length) addText('    • ' + s.alimentare.pexDetalii.join(', '), false, 10);
+                if (s.pexDistribRece) addText('    • Distribuitor apa rece: ' + s.pexDistribRece, false, 10);
+                if (s.pexDistribCalda) addText('    • Distribuitor apa calda: ' + s.pexDistribCalda, false, 10);
+                if (s.pexAdjust) addText('    • Ajustare: ' + s.pexAdjust.tip + ' ' + s.pexAdjust.valoare + '%', false, 10);
+            }
+            if (s.alimentare.ppr) {
+                addText('  • PPR', false, 12);
+                if (s.alimentare.pprDetalii.length) addText('    • ' + s.alimentare.pprDetalii.join(', '), false, 10);
+                if (s.pprDistribRece) addText('    • Distribuitor apa rece: ' + s.pprDistribRece, false, 10);
+                if (s.pprDistribCalda) addText('    • Distribuitor apa calda: ' + s.pprDistribCalda, false, 10);
+                if (s.pprAdjust) addText('    • Ajustare: ' + s.pprAdjust.tip + ' ' + s.pprAdjust.valoare + '%', false, 10);
+            }
+            y += 4;
+            addSeparator();
+        }
+        
+        // Transport
+        if (s.transport) {
+            addText('Cost transport:', true, 14);
+            addText('  • ' + s.transport, false, 10);
+            y += 4;
+            addSeparator();
+        }
+        
+        // Zone neîncălzite
+        if (s.zoneNeincalzite) {
+            addText('Zone neincalzite:', true, 14);
+            const lines = s.zoneNeincalzite.split('\n');
+            for (let line of lines) {
+                addText('  ' + line, false, 10);
+            }
+            y += 4;
+            addSeparator();
+        }
+        
+        // Mențiuni
+        if (s.mentiuni) {
+            addText('Mentiuni:', true, 14);
+            const lines = s.mentiuni.split('\n');
+            for (let line of lines) {
+                addText('  ' + line, false, 10);
+            }
+        }
+        
+        return doc.output('blob');
+    }
+    
+    function generateExcelBlob() { 
+        let s=getActiveOptions(); 
+        let data=[['CERERE OFERTA - WELT',''],['Data:',new Date().toLocaleString('ro-RO')]]; 
+        if(s.agent && s.agent.nume) data.push(['Agent:',`${s.agent.nume} | Tel: ${s.agent.telefon} | Email: ${s.agent.email}`]); 
+        if(s.instalator) data.push(['Instalator:',s.instalator]); 
+        if(s.proiect) data.push(['Proiect:',s.proiect]); 
+        if(s.localitate) data.push(['Localitate:',s.localitate]); 
+        if(s.telefon) data.push(['Telefon:',s.telefon]); 
+        if(s.email) data.push(['E-mail:',s.email]); 
+        data.push(['','']); 
+        if(s.incalzire.pardoseala) data.push(['Incalzire pardoseala','DA']); 
+        if(s.incalzire.radiatoare) data.push(['Incalzire radiatoare','DA']); 
+        if(s.pardosealaTeava) data.push(['Teava pardoseala',s.pardosealaTeava]); 
+        if(s.pardosealaIzolatie) data.push(['Izolatie pardoseala',s.pardosealaIzolatie]); 
+        if(s.pardosealaGP) data.push(['GP',s.pardosealaGP]); 
+        if(s.automatizare) data.push(['Automatizare',s.automatizare]); 
+        if(s.pardosealaAdjust) data.push(['Ajustare pardoseala',`${s.pardosealaAdjust.tip} ${s.pardosealaAdjust.valoare}%`]); 
+        if(s.radiatoareTip) data.push(['Tip radiator',s.radiatoareTip]); 
+        if(s.distribuitor) data.push(['Distribuitor',s.distribuitor]); 
+        if(s.robinet) data.push(['Robinet termostatabil',s.robinet]); 
+        if(s.radiatoareAdjust) data.push(['Ajustare radiatoare',`${s.radiatoareAdjust.tip} ${s.radiatoareAdjust.valoare}%`]); 
+        if(s.alimentare.pex) { 
+            data.push(['Alimentare PEX',s.alimentare.pexDetalii.join(', ')||'DA']); 
+            if(s.pexDistribRece) data.push(['Distribuitor apa rece (PEX)',s.pexDistribRece]); 
+            if(s.pexDistribCalda) data.push(['Distribuitor apa calda (PEX)',s.pexDistribCalda]); 
+            if(s.pexAdjust) data.push(['Ajustare PEX',`${s.pexAdjust.tip} ${s.pexAdjust.valoare}%`]); 
+        } 
+        if(s.alimentare.ppr) { 
+            data.push(['Alimentare PPR',s.alimentare.pprDetalii.join(', ')||'DA']); 
+            if(s.pprDistribRece) data.push(['Distribuitor apa rece (PPR)',s.pprDistribRece]); 
+            if(s.pprDistribCalda) data.push(['Distribuitor apa calda (PPR)',s.pprDistribCalda]); 
+            if(s.pprAdjust) data.push(['Ajustare PPR',`${s.pprAdjust.tip} ${s.pprAdjust.valoare}%`]); 
+        } 
+        if(s.transport) data.push(['Cost transport',s.transport]); 
+        if(s.zoneNeincalzite) data.push(['Zone neincalzite',s.zoneNeincalzite]); 
+        if(s.mentiuni) data.push(['Mentiuni',s.mentiuni]); 
+        let wb=XLSX.utils.book_new(), ws=XLSX.utils.aoa_to_sheet(data); 
+        ws['!cols']=[{wch:28},{wch:60}]; 
+        XLSX.utils.book_append_sheet(wb,ws,'CerereOferta'); 
+        return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); 
+    }
+    
+    document.getElementById('exportBtn').onclick = async () => { 
+        let type=document.getElementById('exportTypeSelect').value; 
+        let blob,fn; 
+        if(type==='excel'){ 
+            blob=generateExcelBlob(); 
+            fn=`cerere_${Date.now()}.xlsx`; 
+        } else { 
+            blob=await generatePDFBlob(); 
+            fn=`cerere_${Date.now()}.pdf`; 
+        } 
+        let url=URL.createObjectURL(blob); 
+        let a=document.createElement('a'); 
+        a.href=url; 
+        a.download=fn; 
+        a.click(); 
+        setTimeout(()=>URL.revokeObjectURL(url),1000); 
+        showToast(`Exportat ${fn}`); 
+    };
+    
     document.getElementById('shareBtn').onclick = async () => { 
         let type=document.getElementById('exportTypeSelect').value; 
         let blob,fn,mime; 
@@ -512,6 +752,7 @@
             showToast("Salvat pe dispozitiv"); 
         } 
     };
+    
     setTimeout(()=>showToast("Completati datele pentru oferta"),500);
 </script>
 </body>
